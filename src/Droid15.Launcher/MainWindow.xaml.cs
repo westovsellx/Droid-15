@@ -300,6 +300,47 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message, "Screenshot failed"); LaunchStatus.Text = "Screenshot failed."; }
     }
 
+    private async void LowAnimations_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        try
+        {
+            LaunchStatus.Text = "Applying responsive UI settings…";
+            await RunAdbAsync("-e", "shell", "settings", "put", "global", "window_animation_scale", "0");
+            await RunAdbAsync("-e", "shell", "settings", "put", "global", "transition_animation_scale", "0");
+            await RunAdbAsync("-e", "shell", "settings", "put", "global", "animator_duration_scale", "0");
+            LaunchStatus.Text = "System animations disabled. This changes UI animation only, not game FPS.";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Could not apply responsive settings"); LaunchStatus.Text = "Could not apply responsive settings."; }
+    }
+
+    private async void RestoreAnimations_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        try
+        {
+            LaunchStatus.Text = "Restoring Android animation settings…";
+            await RunAdbAsync("-e", "shell", "settings", "put", "global", "window_animation_scale", "1");
+            await RunAdbAsync("-e", "shell", "settings", "put", "global", "transition_animation_scale", "1");
+            await RunAdbAsync("-e", "shell", "settings", "put", "global", "animator_duration_scale", "1");
+            LaunchStatus.Text = "Default Android animation settings restored.";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Could not restore animation settings"); LaunchStatus.Text = "Could not restore animation settings."; }
+    }
+
+    private async void Reboot_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        var confirm = MessageBox.Show("Restart the running Android virtual device?", "Restart Android", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+        try
+        {
+            await RunAdbAsync("-e", "reboot");
+            LaunchStatus.Text = "Android is restarting…";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Could not restart Android"); LaunchStatus.Text = "Restart failed."; }
+    }
+
     private async void Diagnostics_Click(object sender, RoutedEventArgs e)
     {
         var report = new System.Text.StringBuilder();
