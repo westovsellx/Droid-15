@@ -205,9 +205,15 @@ public partial class MainWindow : Window
 
         try
         {
-            var args = $"-NoExit -NoProfile -ExecutionPolicy Bypass -File \\"{script}\\"";
-            if (wantsPlayStore == MessageBoxResult.Yes) args += " -PlayStoreImage";
-            Process.Start(new ProcessStartInfo("powershell.exe", args) { UseShellExecute = true });
+            var startInfo = new ProcessStartInfo("powershell.exe") { UseShellExecute = true };
+            startInfo.ArgumentList.Add("-NoExit");
+            startInfo.ArgumentList.Add("-NoProfile");
+            startInfo.ArgumentList.Add("-ExecutionPolicy");
+            startInfo.ArgumentList.Add("Bypass");
+            startInfo.ArgumentList.Add("-File");
+            startInfo.ArgumentList.Add(script);
+            if (wantsPlayStore == MessageBoxResult.Yes) startInfo.ArgumentList.Add("-PlayStoreImage");
+            Process.Start(startInfo);
             LaunchStatus.Text = "Android 15 setup opened in PowerShell. Follow the SDK license prompts.";
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Could not start setup"); }
