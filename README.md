@@ -9,6 +9,8 @@ Droid 15 is a Windows launcher and management layer for an Android 15 virtual de
 - Starts and stops an AVD using the installed Android Emulator.
 - Applies selected emulator RAM and graphics renderer at launch.
 - Applies display resolution and DPI through ADB after Android finishes booting.
+- Installs APK files into the running Android device through ADB.
+- Opens Android Settings and captures PNG screenshots from the running device.
 - Saves launcher preferences locally.
 - Starts the bundled Android 15 setup script, with an optional official Google Play system image.
 - Includes an Android 15 SDK bootstrap script.
