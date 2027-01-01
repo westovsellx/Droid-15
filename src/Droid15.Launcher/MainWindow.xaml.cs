@@ -16,6 +16,7 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Droid15", "settings.json");
     private Process? _emulator;
     private bool _bootCheckRunning;
+    private List<string> _allApps = new();
 
     private sealed record LauncherSettings(string? Avd, int Resolution, int Ram, int Renderer, int Dpi, int Cpu = 1);
 
@@ -53,6 +54,7 @@ public partial class MainWindow : Window
             RamBox.SelectedIndex = Math.Clamp(saved.Ram, 0, 3);
             GpuBox.SelectedIndex = Math.Clamp(saved.Renderer, 0, 1);
             DpiBox.SelectedIndex = Math.Clamp(saved.Dpi, 0, 3);
+            CpuBox.SelectedIndex = Math.Clamp(saved.Cpu - 1, 0, 3);
         }
         catch { /* Corrupt preferences must not prevent the launcher from opening. */ }
     }
@@ -63,7 +65,7 @@ public partial class MainWindow : Window
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
             var settings = new LauncherSettings(AvdSelector.SelectedItem as string,
-                ResolutionBox.SelectedIndex, RamBox.SelectedIndex, GpuBox.SelectedIndex, DpiBox.SelectedIndex);
+                ResolutionBox.SelectedIndex, RamBox.SelectedIndex, GpuBox.SelectedIndex, DpiBox.SelectedIndex, CpuBox.SelectedIndex + 1);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception ex) { LaunchStatus.Text = $"Could not save preferences: {ex.Message}"; }
@@ -71,7 +73,6 @@ public partial class MainWindow : Window
 
     private async Task RefreshRuntimeAsync()
     {
-        SdkPathText.Text = _sdk;
         if (!File.Exists(EmulatorExe))
         {
             RuntimeStatus.Text = "Android Emulator не найден";\n            TopStatus.Text = "● SDK не найден";
@@ -439,8 +440,7 @@ public partial class MainWindow : Window
     {
         if (AppsList is null) return;
         var q = AppSearch.Text.Trim();
-        if (AppsList.ItemsSource is IEnumerable<string> apps)
-            AppsList.ItemsSource = apps.Where(a => a.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+        AppsList.ItemsSource = _allApps.Where(a => a.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     private async void RefreshApps_Click(object sender, RoutedEventArgs e)
@@ -451,7 +451,8 @@ public partial class MainWindow : Window
             var output = await RunAdbAsync("-e", "shell", "pm", "list", "packages", "-3");
             var apps = output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => s.Replace("package:", "").Trim()).Where(s => s.Length > 0).OrderBy(s => s).ToList();
-            AppsList.ItemsSource = apps;
+            _allApps = apps;
+            AppsList.ItemsSource = _allApps.Where(a => a.Contains(AppSearch.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
             AppsHint.Text = $"Найдено пользовательских приложений: {apps.Count}";
         }
         catch (Exception ex) { AppsHint.Text = "Не удалось получить список приложений: " + ex.Message; }
