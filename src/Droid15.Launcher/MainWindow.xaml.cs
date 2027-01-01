@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace Droid15.Launcher;
 
@@ -11,16 +12,62 @@ public partial class MainWindow : Window
     private readonly string _sdk = Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT")
         ?? Environment.GetEnvironmentVariable("ANDROID_HOME")
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Android", "Sdk");
+    private readonly string _settingsPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Droid15", "settings.json");
     private Process? _emulator;
+    private bool _bootCheckRunning;
+
+    private sealed record LauncherSettings(string? Avd, int Resolution, int Ram, int Renderer, int Dpi);
 
     public MainWindow()
     {
         InitializeComponent();
-        Loaded += async (_, _) => await RefreshRuntimeAsync();
+        Loaded += async (_, _) =>
+        {
+            LoadSettings();
+            await RefreshRuntimeAsync();
+        };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.F11)
+            {
+                WindowStyle = WindowStyle == WindowStyle.None ? WindowStyle.SingleBorderWindow : WindowStyle.None;
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                e.Handled = true;
+            }
+        };
+        Closing += (_, _) => SaveSettings();
     }
 
-    private string EmulatorExe => Path.Combine(_sdk, "emulator", OperatingSystem.IsWindows() ? "emulator.exe" : "emulator");
-    private string AdbExe => Path.Combine(_sdk, "platform-tools", OperatingSystem.IsWindows() ? "adb.exe" : "adb");
+    private string EmulatorExe => Path.Combine(_sdk, "emulator", "emulator.exe");
+    private string AdbExe => Path.Combine(_sdk, "platform-tools", "adb.exe");
+
+    private void LoadSettings()
+    {
+        try
+        {
+            if (!File.Exists(_settingsPath)) return;
+            var saved = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(_settingsPath));
+            if (saved is null) return;
+            ResolutionBox.SelectedIndex = Math.Clamp(saved.Resolution, 0, 3);
+            RamBox.SelectedIndex = Math.Clamp(saved.Ram, 0, 3);
+            GpuBox.SelectedIndex = Math.Clamp(saved.Renderer, 0, 1);
+            DpiBox.SelectedIndex = Math.Clamp(saved.Dpi, 0, 3);
+        }
+        catch { /* Corrupt preferences must not prevent the launcher from opening. */ }
+    }
+
+    private void SaveSettings()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
+            var settings = new LauncherSettings(AvdSelector.SelectedItem as string,
+                ResolutionBox.SelectedIndex, RamBox.SelectedIndex, GpuBox.SelectedIndex, DpiBox.SelectedIndex);
+            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch (Exception ex) { LaunchStatus.Text = $"Could not save preferences: {ex.Message}"; }
+    }
 
     private async Task RefreshRuntimeAsync()
     {
@@ -28,20 +75,28 @@ public partial class MainWindow : Window
         if (!File.Exists(EmulatorExe))
         {
             RuntimeStatus.Text = "Android Emulator not found";
-            LaunchStatus.Text = "Install Android 15 runtime using scripts/Install-Android15.ps1";
+            LaunchStatus.Text = "Install SDK tools and Android 15 with the setup script.";
             return;
         }
 
-        RuntimeStatus.Text = "Android SDK detected";
+        RuntimeStatus.Text = File.Exists(AdbExe) ? "SDK + ADB detected" : "Emulator found · ADB missing";
         try
         {
             var output = await RunCaptureAsync(EmulatorExe, "-list-avds");
-            var avds = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var avds = output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             AvdSelector.ItemsSource = avds;
-            if (avds.Length > 0) AvdSelector.SelectedIndex = 0;
-            LaunchStatus.Text = avds.Length == 0 ? "No AVD found. Run the setup script to create Droid15." : $"{avds.Length} virtual device(s) found";
+            var saved = ReadSavedAvd();
+            if (saved is not null && avds.Contains(saved)) AvdSelector.SelectedItem = saved;
+            else if (avds.Length > 0) AvdSelector.SelectedIndex = 0;
+            LaunchStatus.Text = avds.Length == 0 ? "No AVD found. Run the Android 15 setup script." : $"{avds.Length} virtual device(s) found";
         }
         catch (Exception ex) { LaunchStatus.Text = $"Could not read AVD list: {ex.Message}"; }
+    }
+
+    private string? ReadSavedAvd()
+    {
+        try { return File.Exists(_settingsPath) ? JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(_settingsPath))?.Avd : null; }
+        catch { return null; }
     }
 
     private async void Start_Click(object sender, RoutedEventArgs e)
@@ -50,17 +105,55 @@ public partial class MainWindow : Window
         if (AvdSelector.SelectedItem is not string avd) { MessageBox.Show("No virtual device is selected. Create an AVD first.", "Droid 15"); return; }
         if (_emulator is { HasExited: false }) { LaunchStatus.Text = "An emulator session is already running."; return; }
 
-        var width = ResolutionBox.SelectedIndex switch { 0 => 1280, 1 => 1600, 2 => 1920, _ => 2560 };
-        var height = ResolutionBox.SelectedIndex switch { 0 => 720, 1 => 900, 2 => 1080, _ => 1440 };
+        SaveSettings();
+        var (width, height) = ResolutionBox.SelectedIndex switch
+        {
+            0 => (1280, 720), 1 => (1600, 900), 2 => (1920, 1080), _ => (2560, 1440)
+        };
         var ram = new[] { 2048, 4096, 6144, 8192 }[Math.Clamp(RamBox.SelectedIndex, 0, 3)];
         var gpu = GpuBox.SelectedIndex == 1 ? "swiftshader_indirect" : "host";
         var args = $"-avd \"{avd}\" -gpu {gpu} -memory {ram} -no-boot-anim -window-size {width}x{height}";
         try
         {
-            _emulator = Process.Start(new ProcessStartInfo(EmulatorExe, args) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(EmulatorExe)! });
+            _emulator = Process.Start(new ProcessStartInfo(EmulatorExe, args)
+            {
+                UseShellExecute = false,
+                WorkingDirectory = Path.GetDirectoryName(EmulatorExe)!
+            });
             LaunchStatus.Text = _emulator is null ? "Could not start emulator." : $"Starting {avd} · {width}×{height} · {ram} MB";
+            if (_emulator is not null) _ = WaitForBootAndApplyAsync(width, height);
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Emulator launch failed"); }
+    }
+
+    private async Task WaitForBootAndApplyAsync(int width, int height)
+    {
+        if (_bootCheckRunning) return;
+        _bootCheckRunning = true;
+        try
+        {
+            if (!File.Exists(AdbExe)) { LaunchStatus.Text = "Emulator started; ADB tools are not installed."; return; }
+            for (var i = 0; i < 90; i++)
+            {
+                if (_emulator is null || _emulator.HasExited) return;
+                try
+                {
+                    var state = await RunCaptureAsync(AdbExe, "shell getprop sys.boot_completed");
+                    if (state.Trim() == "1")
+                    {
+                        var dpi = new[] { 120, 160, 240, 320 }[Math.Clamp(DpiBox.SelectedIndex, 0, 3)];
+                        await RunCaptureAsync(AdbExe, $"shell wm size {width}x{height}");
+                        await RunCaptureAsync(AdbExe, $"shell wm density {dpi}");
+                        LaunchStatus.Text = $"Android is ready · {width}×{height} · {dpi} DPI";
+                        return;
+                    }
+                }
+                catch { /* ADB may not be ready during boot. */ }
+                await Task.Delay(2000);
+            }
+            LaunchStatus.Text = "Emulator is still booting. Check its window before retrying.";
+        }
+        finally { _bootCheckRunning = false; }
     }
 
     private void Stop_Click(object sender, RoutedEventArgs e)
@@ -75,16 +168,30 @@ public partial class MainWindow : Window
 
     private async Task<string> RunCaptureAsync(string file, string args)
     {
-        using var process = new Process { StartInfo = new ProcessStartInfo(file, args) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true } };
+        using var process = new Process
+        {
+            StartInfo = new ProcessStartInfo(file, args)
+            {
+                UseShellExecute = false, RedirectStandardOutput = true,
+                RedirectStandardError = true, CreateNoWindow = true
+            }
+        };
         process.Start();
-        var output = await process.StandardOutput.ReadToEndAsync();
+        var outputTask = process.StandardOutput.ReadToEndAsync();
+        var errorTask = process.StandardError.ReadToEndAsync();
         await process.WaitForExitAsync();
+        var output = await outputTask;
+        if (process.ExitCode != 0)
+        {
+            var error = await errorTask;
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(error) ? $"Process exited with code {process.ExitCode}." : error.Trim());
+        }
         return output;
     }
 
     private void Overview_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Overview selected.";
     private void Emulator_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Select an AVD and press START ANDROID.";
-    private void Performance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Performance settings are applied when starting an AVD.";
-    private void Controls_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Advanced input profiles are planned.";
-    private void Appearance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Dark theme is active.";
+    private void Performance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "GPU and RAM settings are applied when starting an AVD.";
+    private void Controls_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Keyboard and mouse mapping is planned for a later milestone.";
+    private void Appearance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Droid 15 dark theme is active.";
 }
