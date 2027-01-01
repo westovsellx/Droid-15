@@ -219,6 +219,87 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message, "Could not start setup"); }
     }
 
+    private bool AdbAvailable()
+    {
+        if (File.Exists(AdbExe)) return true;
+        MessageBox.Show("Android Debug Bridge was not found. Install platform-tools using the Android runtime installer.", "Droid 15");
+        return false;
+    }
+
+    private async Task<string> RunAdbAsync(params string[] args)
+    {
+        var startInfo = new ProcessStartInfo(AdbExe)
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+        foreach (var arg in args) startInfo.ArgumentList.Add(arg);
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start ADB.");
+        var outputTask = process.StandardOutput.ReadToEndAsync();
+        var errorTask = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        var output = await outputTask;
+        var error = await errorTask;
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException(string.IsNullOrWhiteSpace(error) ? $"ADB exited with code {process.ExitCode}." : error.Trim());
+        return output;
+    }
+
+    private async void InstallApk_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Choose Android APK",
+            Filter = "Android package (*.apk)|*.apk",
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            LaunchStatus.Text = "Installing APK…";
+            await RunAdbAsync("install", "-r", dialog.FileName);
+            LaunchStatus.Text = $"Installed {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "APK installation failed"); LaunchStatus.Text = "APK installation failed."; }
+    }
+
+    private async void OpenSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        try
+        {
+            await RunAdbAsync("shell", "am", "start", "-a", "android.settings.SETTINGS");
+            LaunchStatus.Text = "Opened Android Settings.";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Could not open Android Settings"); }
+    }
+
+    private async void Screenshot_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save Android screenshot",
+            Filter = "PNG image (*.png)|*.png",
+            FileName = $"Droid15-{DateTime.Now:yyyyMMdd-HHmmss}.png",
+            AddExtension = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        var remote = $"/sdcard/droid15-{Guid.NewGuid():N}.png";
+        try
+        {
+            LaunchStatus.Text = "Capturing Android screen…";
+            await RunAdbAsync("shell", "screencap", "-p", remote);
+            await RunAdbAsync("pull", remote, dialog.FileName);
+            await RunAdbAsync("shell", "rm", remote);
+            LaunchStatus.Text = $"Screenshot saved: {dialog.FileName}";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Screenshot failed"); LaunchStatus.Text = "Screenshot failed."; }
+    }
+
     private void Overview_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Overview selected.";
     private void Emulator_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Select an AVD and press START ANDROID.";
     private void Performance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "GPU and RAM settings are applied when starting an AVD.";
