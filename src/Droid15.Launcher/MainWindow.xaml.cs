@@ -17,7 +17,7 @@ public partial class MainWindow : Window
     private Process? _emulator;
     private bool _bootCheckRunning;
 
-    private sealed record LauncherSettings(string? Avd, int Resolution, int Ram, int Renderer, int Dpi);
+    private sealed record LauncherSettings(string? Avd, int Resolution, int Ram, int Renderer, int Dpi, int Cpu = 1);
 
     public MainWindow()
     {
@@ -49,7 +49,7 @@ public partial class MainWindow : Window
             if (!File.Exists(_settingsPath)) return;
             var saved = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(_settingsPath));
             if (saved is null) return;
-            ResolutionBox.SelectedIndex = Math.Clamp(saved.Resolution, 0, 3);
+            ResolutionBox.SelectedIndex = Math.Clamp(saved.Resolution, 0, 4);
             RamBox.SelectedIndex = Math.Clamp(saved.Ram, 0, 3);
             GpuBox.SelectedIndex = Math.Clamp(saved.Renderer, 0, 1);
             DpiBox.SelectedIndex = Math.Clamp(saved.Dpi, 0, 3);
@@ -74,12 +74,12 @@ public partial class MainWindow : Window
         SdkPathText.Text = _sdk;
         if (!File.Exists(EmulatorExe))
         {
-            RuntimeStatus.Text = "Android Emulator not found";
+            RuntimeStatus.Text = "Android Emulator не найден";\n            TopStatus.Text = "● SDK не найден";
             LaunchStatus.Text = "Install SDK tools and Android 15 with the setup script.";
             return;
         }
 
-        RuntimeStatus.Text = File.Exists(AdbExe) ? "SDK + ADB detected" : "Emulator found · ADB missing";
+        RuntimeStatus.Text = File.Exists(AdbExe) ? "Android SDK и ADB обнаружены" : "Эмулятор найден · ADB отсутствует";\n        TopStatus.Text = "● Android готов к запуску";
         try
         {
             var output = await RunCaptureAsync(EmulatorExe, "-list-avds");
@@ -400,9 +400,76 @@ public partial class MainWindow : Window
         MessageBox.Show(text, "Droid 15 · System diagnostics", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
-    private void Overview_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Overview selected.";
-    private void Emulator_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Select an AVD and press START ANDROID.";
-    private void Performance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "GPU and RAM settings are applied when starting an AVD.";
-    private void Controls_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Keyboard and mouse mapping is planned for a later milestone.";
-    private void Appearance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Droid 15 dark theme is active.";
+    private void ShowPage(StackPanel page)
+    {
+        foreach (var p in new[] { LibraryPage, PerformancePage, GraphicsPage, DevicePage, ControlsPage, ProfilesPage, AppearancePage })
+            p.Visibility = p == page ? Visibility.Visible : Visibility.Collapsed;
+    }
+    private void Library_Click(object sender, RoutedEventArgs e) => ShowPage(LibraryPage);
+    private void Overview_Click(object sender, RoutedEventArgs e) => ShowPage(LibraryPage);
+    private void Emulator_Click(object sender, RoutedEventArgs e) => ShowPage(DevicePage);
+    private void Performance_Click(object sender, RoutedEventArgs e) => ShowPage(PerformancePage);
+    private void Graphics_Click(object sender, RoutedEventArgs e) => ShowPage(GraphicsPage);
+    private void Device_Click(object sender, RoutedEventArgs e) => ShowPage(DevicePage);
+    private void Controls_Click(object sender, RoutedEventArgs e) => ShowPage(ControlsPage);
+    private void Profiles_Click(object sender, RoutedEventArgs e) => ShowPage(ProfilesPage);
+    private void Appearance_Click(object sender, RoutedEventArgs e) => ShowPage(AppearancePage);
+    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void Maximize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void SaveConfig_Click(object sender, RoutedEventArgs e)
+    {
+        SaveSettings();
+        LaunchStatus.Text = "Настройки сохранены. Они применятся при следующем запуске Android.";
+        MessageBox.Show("Настройки сохранены.", "Droid 15", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void ApplyProfile_Click(object sender, RoutedEventArgs e)
+    {
+        var index = PresetBox.SelectedIndex;
+        CpuBox.SelectedIndex = index switch { 0 => 2, 1 => 1, _ => 0 };
+        RamBox.SelectedIndex = index switch { 0 => 2, 1 => 1, _ => 0 };
+        ProfileBox.SelectedIndex = index;
+        SaveSettings();
+        LaunchStatus.Text = "Профиль ресурсов применён и сохранён.";
+    }
+
+    private void AppSearch_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (AppsList is null) return;
+        var q = AppSearch.Text.Trim();
+        if (AppsList.ItemsSource is IEnumerable<string> apps)
+            AppsList.ItemsSource = apps.Where(a => a.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    private async void RefreshApps_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        try
+        {
+            var output = await RunAdbAsync("-e", "shell", "pm", "list", "packages", "-3");
+            var apps = output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(s => s.Replace("package:", "").Trim()).Where(s => s.Length > 0).OrderBy(s => s).ToList();
+            AppsList.ItemsSource = apps;
+            AppsHint.Text = $"Найдено пользовательских приложений: {apps.Count}";
+        }
+        catch (Exception ex) { AppsHint.Text = "Не удалось получить список приложений: " + ex.Message; }
+    }
+
+    private void ApplyTheme(string color)
+    {
+        if (Resources["Accent"] is System.Windows.Media.SolidColorBrush brush)
+            brush.Color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color);
+        foreach (var key in new[] { "Accent" })
+            if (Application.Current.Resources[key] is System.Windows.Media.SolidColorBrush appBrush)
+                appBrush.Color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color);
+    }
+    private void RoseTheme_Click(object sender, RoutedEventArgs e) => ApplyTheme("#E98DB0");
+    private void LilacTheme_Click(object sender, RoutedEventArgs e) => ApplyTheme("#B99AF4");
+    private void IceTheme_Click(object sender, RoutedEventArgs e) => ApplyTheme("#82C8F2");
+    private void MintTheme_Click(object sender, RoutedEventArgs e) => ApplyTheme("#7ED9B8");
+    private void PeachTheme_Click(object sender, RoutedEventArgs e) => ApplyTheme("#FFB184");
+    private void MonoTheme_Click(object sender, RoutedEventArgs e) => ApplyTheme("#D8D8E2");
+
 }
