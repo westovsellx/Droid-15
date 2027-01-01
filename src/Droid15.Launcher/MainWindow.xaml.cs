@@ -138,12 +138,12 @@ public partial class MainWindow : Window
                 if (_emulator is null || _emulator.HasExited) return;
                 try
                 {
-                    var state = await RunCaptureAsync(AdbExe, "shell getprop sys.boot_completed");
+                    var state = await RunCaptureAsync(AdbExe, "-e shell getprop sys.boot_completed");
                     if (state.Trim() == "1")
                     {
                         var dpi = new[] { 120, 160, 240, 320 }[Math.Clamp(DpiBox.SelectedIndex, 0, 3)];
-                        await RunCaptureAsync(AdbExe, $"shell wm size {width}x{height}");
-                        await RunCaptureAsync(AdbExe, $"shell wm density {dpi}");
+                        await RunCaptureAsync(AdbExe, $"-e shell wm size {width}x{height}");
+                        await RunCaptureAsync(AdbExe, $"-e shell wm density {dpi}");
                         LaunchStatus.Text = $"Android is ready · {width}×{height} · {dpi} DPI";
                         return;
                     }
@@ -260,7 +260,7 @@ public partial class MainWindow : Window
         try
         {
             LaunchStatus.Text = "Installing APK…";
-            await RunAdbAsync("install", "-r", dialog.FileName);
+            await RunAdbAsync("-e", "install", "-r", dialog.FileName);
             LaunchStatus.Text = $"Installed {Path.GetFileName(dialog.FileName)}";
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "APK installation failed"); LaunchStatus.Text = "APK installation failed."; }
@@ -271,7 +271,7 @@ public partial class MainWindow : Window
         if (!AdbAvailable()) return;
         try
         {
-            await RunAdbAsync("shell", "am", "start", "-a", "android.settings.SETTINGS");
+            await RunAdbAsync("-e", "shell", "am", "start", "-a", "android.settings.SETTINGS");
             LaunchStatus.Text = "Opened Android Settings.";
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Could not open Android Settings"); }
@@ -292,12 +292,55 @@ public partial class MainWindow : Window
         try
         {
             LaunchStatus.Text = "Capturing Android screen…";
-            await RunAdbAsync("shell", "screencap", "-p", remote);
-            await RunAdbAsync("pull", remote, dialog.FileName);
-            await RunAdbAsync("shell", "rm", remote);
+            await RunAdbAsync("-e", "shell", "screencap", "-p", remote);
+            await RunAdbAsync("-e", "pull", remote, dialog.FileName);
+            await RunAdbAsync("-e", "shell", "rm", remote);
             LaunchStatus.Text = $"Screenshot saved: {dialog.FileName}";
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Screenshot failed"); LaunchStatus.Text = "Screenshot failed."; }
+    }
+
+    private async void Diagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        var report = new System.Text.StringBuilder();
+        report.AppendLine("DROID 15 · SYSTEM DIAGNOSTICS");
+        report.AppendLine($"Windows: {Environment.OSVersion.VersionString}");
+        report.AppendLine($"SDK path: {_sdk}");
+        report.AppendLine($"Emulator binary: {(File.Exists(EmulatorExe) ? "found" : "missing")}");
+        report.AppendLine($"ADB binary: {(File.Exists(AdbExe) ? "found" : "missing")}");
+        if (File.Exists(EmulatorExe))
+        {
+            try
+            {
+                var accel = await RunCaptureAsync(EmulatorExe, "-accel-check");
+                report.AppendLine();
+                report.AppendLine("VIRTUALIZATION:");
+                report.AppendLine(accel.Trim());
+            }
+            catch (Exception ex) { report.AppendLine($"Virtualization check: {ex.Message}"); }
+            try
+            {
+                var devices = await RunCaptureAsync(EmulatorExe, "-list-avds");
+                report.AppendLine();
+                report.AppendLine("CONFIGURED VIRTUAL DEVICES:");
+                report.AppendLine(string.IsNullOrWhiteSpace(devices) ? "No AVDs found." : devices.Trim());
+            }
+            catch (Exception ex) { report.AppendLine($"AVD check: {ex.Message}"); }
+        }
+        if (File.Exists(AdbExe))
+        {
+            try
+            {
+                var devices = await RunAdbAsync("devices", "-l");
+                report.AppendLine();
+                report.AppendLine("CONNECTED ANDROID DEVICES:");
+                report.AppendLine(devices.Trim());
+            }
+            catch (Exception ex) { report.AppendLine($"ADB check: {ex.Message}"); }
+        }
+        var text = report.ToString();
+        LaunchStatus.Text = "System diagnostics completed.";
+        MessageBox.Show(text, "Droid 15 · System diagnostics", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void Overview_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Overview selected.";
