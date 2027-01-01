@@ -68,7 +68,7 @@
                     </Grid>
                 </Border>
                 <TextBlock Text="QUICK CONFIGURATION" FontSize="12" FontWeight="Bold" Foreground="#91A0AC" Margin="2,8,0,12"/>
-                <UniformGrid Columns="3" Margin="0,0,0,18">
+                <UniformGrid Columns="4" Margin="0,0,0,18">
                     <Border Background="#111922" CornerRadius="16" Padding="16" Margin="0,0,10,0">
                         <StackPanel><TextBlock Text="DISPLAY" Foreground="#22D6A0" FontSize="10" FontWeight="Bold"/><TextBlock Text="Resolution" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,4"/><ComboBox x:Name="ResolutionBox" SelectedIndex="1" Height="34"><ComboBoxItem Content="1280 × 720"/><ComboBoxItem Content="1600 × 900"/><ComboBoxItem Content="1920 × 1080"/><ComboBoxItem Content="2560 × 1440"/></ComboBox></StackPanel>
                     </Border>
@@ -77,6 +77,9 @@
                     </Border>
                     <Border Background="#111922" CornerRadius="16" Padding="16" Margin="10,0,0,0">
                         <StackPanel><TextBlock Text="GRAPHICS" Foreground="#22D6A0" FontSize="10" FontWeight="Bold"/><TextBlock Text="Renderer" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,4"/><ComboBox x:Name="GpuBox" SelectedIndex="0" Height="34"><ComboBoxItem Content="Host GPU"/><ComboBoxItem Content="Software"/></ComboBox></StackPanel>
+                    </Border>
+                    <Border Background="#111922" CornerRadius="16" Padding="16" Margin="10,0,0,0">
+                        <StackPanel><TextBlock Text="INPUT" Foreground="#22D6A0" FontSize="10" FontWeight="Bold"/><TextBlock Text="Display DPI" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,4"/><ComboBox x:Name="DpiBox" SelectedIndex="2" Height="34"><ComboBoxItem Content="120 DPI"/><ComboBoxItem Content="160 DPI"/><ComboBoxItem Content="240 DPI"/><ComboBoxItem Content="320 DPI"/></ComboBox></StackPanel>
                     </Border>
                 </UniformGrid>
                 <TextBlock Text="FEATURES" FontSize="12" FontWeight="Bold" Foreground="#91A0AC" Margin="2,4,0,12"/>
