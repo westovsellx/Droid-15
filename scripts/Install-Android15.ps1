@@ -11,17 +11,21 @@ Set-StrictMode -Version Latest
 function Find-SdkTool([string]$SdkRoot, [string]$ToolName) {
     $base = Join-Path $SdkRoot "cmdline-tools"
     $candidates = @()
-    $latest = Join-Path $base "latest"
-    if (Test-Path (Join-Path $latest "bin\$ToolName")) {
-        $candidates += Join-Path $latest "bin\$ToolName"
+    $latestTool = Join-Path $base "latest\bin\$ToolName"
+    if (Test-Path $latestTool) {
+        $candidates += $latestTool
     }
     if (Test-Path $base) {
-        $candidates += Get-ChildItem -Path $base -Directory -ErrorAction SilentlyContinue |
+        $versioned = @(Get-ChildItem -Path $base -Directory -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -ne "latest" } |
-            Sort-Object { try { [version]$_.Name } catch { [version]"0.0" } } -Descending |
-            ForEach-Object { Join-Path $_.FullName "bin\$ToolName" }
+            Sort-Object -Property Name -Descending |
+            ForEach-Object { Join-Path $_.FullName "bin\$ToolName" })
+        $candidates += $versioned
     }
-    return $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    foreach ($candidate in $candidates) {
+        if (Test-Path $candidate) { return $candidate }
+    }
+    return $null
 }
 
 $sdk = $env:ANDROID_SDK_ROOT
