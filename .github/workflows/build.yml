@@ -7,12 +7,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: droid15-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
