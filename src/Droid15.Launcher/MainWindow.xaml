@@ -59,6 +59,11 @@
                             </StackPanel>
                             <TextBlock x:Name="LaunchStatus" Text="No session started" Foreground="#82919D" FontSize="11" Margin="4,12,0,0"/>
                             <Button Content="＋  INSTALL ANDROID 15 RUNTIME" HorizontalAlignment="Left" Background="#26353F" Foreground="#E8F0F5" Margin="0,14,0,0" Click="Install_Click"/>
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Install APK" Background="#1B2A34" Foreground="#DDE8EF" Click="InstallApk_Click"/>
+                                <Button Content="Android Settings" Background="#1B2A34" Foreground="#DDE8EF" Click="OpenSettings_Click"/>
+                                <Button Content="Screenshot" Background="#1B2A34" Foreground="#DDE8EF" Click="Screenshot_Click"/>
+                            </WrapPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Width="155" Height="155" CornerRadius="24" Background="#142B27" Margin="24,0,0,0">
                             <Grid>
