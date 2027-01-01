@@ -189,6 +189,30 @@ public partial class MainWindow : Window
         return output;
     }
 
+    private void Install_Click(object sender, RoutedEventArgs e)
+    {
+        var script = Path.Combine(AppContext.BaseDirectory, "scripts", "Install-Android15.ps1");
+        if (!File.Exists(script))
+        {
+            MessageBox.Show("The Android setup script was not found beside Droid 15. Download the complete release package, including the scripts folder.", "Droid 15 setup");
+            return;
+        }
+
+        var wantsPlayStore = MessageBox.Show(
+            "Install the Google Play Store system image? This uses Google's official SDK package and requires accepting its SDK license. Choose No for the Google APIs image.",
+            "Android 15 image", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        if (wantsPlayStore == MessageBoxResult.Cancel) return;
+
+        try
+        {
+            var args = $"-NoExit -NoProfile -ExecutionPolicy Bypass -File \\"{script}\\"";
+            if (wantsPlayStore == MessageBoxResult.Yes) args += " -PlayStoreImage";
+            Process.Start(new ProcessStartInfo("powershell.exe", args) { UseShellExecute = true });
+            LaunchStatus.Text = "Android 15 setup opened in PowerShell. Follow the SDK license prompts.";
+        }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Could not start setup"); }
+    }
+
     private void Overview_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Overview selected.";
     private void Emulator_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "Select an AVD and press START ANDROID.";
     private void Performance_Click(object sender, RoutedEventArgs e) => LaunchStatus.Text = "GPU and RAM settings are applied when starting an AVD.";
