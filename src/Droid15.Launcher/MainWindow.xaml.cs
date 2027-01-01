@@ -31,8 +31,8 @@ public partial class MainWindow : Window
         {
             if (e.Key == Key.F11)
             {
-                WindowStyle = WindowStyle == WindowStyle.None ? WindowStyle.SingleBorderWindow : WindowStyle.None;
-                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                WindowStyle = WindowStyle == System.Windows.WindowStyle.None ? System.Windows.WindowStyle.SingleBorderWindow : System.Windows.WindowStyle.None;
+                WindowState = WindowState == System.Windows.WindowState.Maximized ? System.Windows.WindowState.Normal : System.Windows.WindowState.Maximized;
                 e.Handled = true;
             }
         };
