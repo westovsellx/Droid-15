@@ -83,7 +83,7 @@ public partial class MainWindow : Window
         try
         {
             var output = await RunCaptureAsync(EmulatorExe, "-list-avds");
-            var avds = output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var avds = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             AvdSelector.ItemsSource = avds;
             var saved = ReadSavedAvd();
             if (saved is not null && avds.Contains(saved)) AvdSelector.SelectedItem = saved;
