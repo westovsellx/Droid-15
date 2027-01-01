@@ -75,12 +75,12 @@ public partial class MainWindow : Window
     {
         if (!File.Exists(EmulatorExe))
         {
-            RuntimeStatus.Text = "Android Emulator не найден";\n            TopStatus.Text = "● SDK не найден";
+            TopStatus.Text = "● SDK не найден";
             LaunchStatus.Text = "Install SDK tools and Android 15 with the setup script.";
             return;
         }
 
-        RuntimeStatus.Text = File.Exists(AdbExe) ? "Android SDK и ADB обнаружены" : "Эмулятор найден · ADB отсутствует";\n        TopStatus.Text = "● Android готов к запуску";
+        TopStatus.Text = File.Exists(AdbExe) ? "● Android SDK и ADB обнаружены" : "● Эмулятор найден · ADB отсутствует";
         try
         {
             var output = await RunCaptureAsync(EmulatorExe, "-list-avds");
