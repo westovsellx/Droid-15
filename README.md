@@ -4,10 +4,10 @@ Droid 15 is a Windows launcher and management layer for an Android 15 virtual de
 
 ## First milestone
 
-- Modern dark WPF launcher for Windows 10/11 x64.
+- Полностью переработанный русскоязычный WPF-интерфейс с тёмной темой и розовым акцентом; русский язык включён по умолчанию.
 - Detects Android SDK tools and lists configured Android Virtual Devices (AVDs).
 - Starts and stops an AVD using the installed Android Emulator.
-- Applies selected emulator RAM and graphics renderer at launch.
+- Applies selected emulator RAM, CPU core count and graphics renderer at launch.\n- Includes separate Library, Performance, Graphics, Device, Controls, Profiles and Themes pages.\n- Provides six selectable accent themes and a searchable list of installed third-party Android apps.
 - Applies display resolution and DPI through ADB after Android finishes booting.
 - Installs APK files into the running Android device through ADB.
 - Opens Android Settings and captures PNG screenshots from the selected running emulator.
