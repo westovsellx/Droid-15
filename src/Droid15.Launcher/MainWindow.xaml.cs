@@ -328,6 +328,22 @@ public partial class MainWindow : Window
         catch (Exception ex) { MessageBox.Show(ex.Message, "Could not restore animation settings"); LaunchStatus.Text = "Could not restore animation settings."; }
     }
 
+    private async void GooglePlay_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AdbAvailable()) return;
+        try
+        {
+            await RunAdbAsync("-e", "shell", "monkey", "-p", "com.android.vending", "1");
+            LaunchStatus.Text = "Opening Google Play Store…";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Google Play Store could not be opened. Make sure the AVD was created with the official Google Play system image and completed its first boot.\n\n" + ex.Message,
+                "Google Play is unavailable", MessageBoxButton.OK, MessageBoxImage.Information);
+            LaunchStatus.Text = "Google Play is not available on this Android image.";
+        }
+    }
+
     private async void Reboot_Click(object sender, RoutedEventArgs e)
     {
         if (!AdbAvailable()) return;
