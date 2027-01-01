@@ -7,8 +7,10 @@ Droid 15 is a Windows launcher and management layer for an Android 15 virtual de
 - Modern dark WPF launcher for Windows 10/11 x64.
 - Detects Android SDK tools and lists configured Android Virtual Devices (AVDs).
 - Starts and stops an AVD using the installed Android Emulator.
-- Opens Android settings through ADB.
+- Applies selected emulator RAM and graphics renderer at launch.
+- Applies display resolution and DPI through ADB after Android finishes booting.
 - Saves launcher preferences locally.
+- Starts the bundled Android 15 setup script, with an optional official Google Play system image.
 - Includes an Android 15 SDK bootstrap script.
 - GitHub Actions publishes a self-contained Windows x64 launcher.
 
@@ -45,4 +47,4 @@ The script uses the installed SDK manager and prompts for SDK license acceptance
 
 ## Roadmap
 
-The launcher is the foundation. Per-game input profiles, custom crosshair overlay, shader filters, audio processing, streaming controls, and advanced automation are not represented as finished features yet.
+The launcher is the foundation. Per-game input profiles, high-polling-rate mouse support, custom crosshair overlay, shader filters, audio processing, streaming controls, and advanced automation are not represented as finished features yet. The current build is a usable launcher milestone, not a fully featured gaming emulator product.
