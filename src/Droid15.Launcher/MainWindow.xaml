@@ -63,6 +63,7 @@
                                 <Button Content="Install APK" Background="#1B2A34" Foreground="#DDE8EF" Click="InstallApk_Click"/>
                                 <Button Content="Android Settings" Background="#1B2A34" Foreground="#DDE8EF" Click="OpenSettings_Click"/>
                                 <Button Content="Screenshot" Background="#1B2A34" Foreground="#DDE8EF" Click="Screenshot_Click"/>
+                                <Button Content="System diagnostics" Background="#1B2A34" Foreground="#DDE8EF" Click="Diagnostics_Click"/>
                             </WrapPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Width="155" Height="155" CornerRadius="24" Background="#142B27" Margin="24,0,0,0">
