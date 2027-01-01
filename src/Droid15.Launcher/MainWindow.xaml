@@ -58,6 +58,7 @@
                                 <Button Content="■  STOP" Width="90" Background="#27333D" Foreground="#DCE5EB" Click="Stop_Click"/>
                             </StackPanel>
                             <TextBlock x:Name="LaunchStatus" Text="No session started" Foreground="#82919D" FontSize="11" Margin="4,12,0,0"/>
+                            <Button Content="＋  INSTALL ANDROID 15 RUNTIME" HorizontalAlignment="Left" Background="#26353F" Foreground="#E8F0F5" Margin="0,14,0,0" Click="Install_Click"/>
                         </StackPanel>
                         <Border Grid.Column="1" Width="155" Height="155" CornerRadius="24" Background="#142B27" Margin="24,0,0,0">
                             <Grid>
