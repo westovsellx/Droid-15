@@ -13,6 +13,7 @@ Droid 15 is a Windows launcher and management layer for an Android 15 virtual de
 - Opens Android Settings and captures PNG screenshots from the selected running emulator.
 - Runs diagnostics for SDK/ADB detection, configured AVDs, and emulator acceleration support.
 - Provides quick Android actions to disable/restore system UI animation scales and reboot the running virtual device.
+- Opens Google Play on AVDs created with the official Google Play system image; shows a clear explanation when Play Store is absent.
 - Saves launcher preferences locally.
 - Starts the bundled Android 15 setup script, with an optional official Google Play system image.
 - Includes an Android 15 SDK bootstrap script.
