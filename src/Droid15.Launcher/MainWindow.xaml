@@ -90,8 +90,8 @@
                 </UniformGrid>
                 <TextBlock Text="FEATURES" FontSize="12" FontWeight="Bold" Foreground="#91A0AC" Margin="2,4,0,12"/>
                 <UniformGrid Columns="2">
-                    <Border Background="#111922" CornerRadius="14" Padding="16" Margin="0,0,8,8"><StackPanel><TextBlock Text="⌁  Input profiles" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Mouse and keyboard profiles are planned for a later milestone." Foreground="#8797A4" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border>
-                    <Border Background="#111922" CornerRadius="14" Padding="16" Margin="8,0,0,8"><StackPanel><TextBlock Text="◉  Game streaming" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Streaming and capture integration is on the roadmap." Foreground="#8797A4" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border>
+                    <Border Background="#111922" CornerRadius="14" Padding="16" Margin="0,0,8,8"><StackPanel><TextBlock Text="▣  APK & Android tools" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Install APK files, open Android Settings and save PNG screenshots from the running device." Foreground="#8797A4" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border>
+                    <Border Background="#111922" CornerRadius="14" Padding="16" Margin="8,0,0,8"><StackPanel><TextBlock Text="◈  Gaming roadmap" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Input mapping, crosshair overlays, GPU filters and streaming tools are planned; not implemented yet." Foreground="#8797A4" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border>
                 </UniformGrid>
             </StackPanel>
         </ScrollViewer>
