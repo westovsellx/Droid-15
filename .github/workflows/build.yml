@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: droid15-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: windows-latest
@@ -17,8 +20,15 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore .\src\Droid15.Launcher\Droid15.Launcher.csproj
       - name: Publish Windows x64
         run: dotnet publish .\src\Droid15.Launcher\Droid15.Launcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o .\artifacts\Droid15-win-x64
+      - name: Include Android setup script
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .\artifacts\Droid15-win-x64\scripts | Out-Null
+          Copy-Item .\scripts\Install-Android15.ps1 .\artifacts\Droid15-win-x64\scripts\Install-Android15.ps1
       - name: Upload launcher artifact
         uses: actions/upload-artifact@v4
         with:
