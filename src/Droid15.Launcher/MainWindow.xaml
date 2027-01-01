@@ -70,6 +70,7 @@
                                 <Button Content="⚡ Reduce UI animations" Background="#17352F" Foreground="#48E7B5" Click="LowAnimations_Click"/>
                                 <Button Content="Restore animations" Background="#1B2A34" Foreground="#DDE8EF" Click="RestoreAnimations_Click"/>
                                 <Button Content="↻ Reboot Android" Background="#1B2A34" Foreground="#DDE8EF" Click="Reboot_Click"/>
+                                <Button Content="Google Play" Background="#1B2A34" Foreground="#DDE8EF" Click="GooglePlay_Click"/>
                             </WrapPanel>
                         </StackPanel>
                         <Border Grid.Column="1" Width="155" Height="155" CornerRadius="24" Background="#142B27" Margin="24,0,0,0">
