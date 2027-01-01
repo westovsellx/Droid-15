@@ -13,8 +13,8 @@
                             <TextBlock Text="D" Foreground="#07130F" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="DROID 15" FontSize="17" FontWeight="Bold" CharacterSpacing="90"/>
-                            <TextBlock Text="ANDROID GAMING" FontSize="9" Foreground="#81909D" CharacterSpacing="100"/>
+                            <TextBlock Text="DROID 15" FontSize="17" FontWeight="Bold"/>
+                            <TextBlock Text="ANDROID GAMING" FontSize="9" Foreground="#81909D"/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="WORKSPACE" Foreground="#687987" FontSize="10" FontWeight="Bold" Margin="8,0,0,12"/>
@@ -37,7 +37,7 @@
             <StackPanel Margin="34,28,34,30">
                 <DockPanel Margin="0,0,0,26">
                     <StackPanel>
-                        <TextBlock Text="DROID CONTROL CENTER" Foreground="#22D6A0" FontSize="10" FontWeight="Bold" CharacterSpacing="120"/>
+                        <TextBlock Text="DROID CONTROL CENTER" Foreground="#22D6A0" FontSize="10" FontWeight="Bold"/>
                         <TextBlock Text="Your Android. Your rules." FontSize="30" FontWeight="Bold" Margin="0,6,0,0"/>
                         <TextBlock Text="Manage your Android 15 gaming environment." Foreground="#8B9AA8" Margin="0,5,0,0"/>
                     </StackPanel>
@@ -49,7 +49,7 @@
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="ANDROID 15" Foreground="#22D6A0" FontSize="11" FontWeight="Bold" CharacterSpacing="140"/>
+                            <TextBlock Text="ANDROID 15" Foreground="#22D6A0" FontSize="11" FontWeight="Bold"/>
                             <TextBlock Text="Ready when you are." FontSize="25" FontWeight="Bold" Margin="0,9,0,4"/>
                             <TextBlock Text="Choose a virtual device and launch your Android session." Foreground="#9AA9B5"/>
                             <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
@@ -67,7 +67,7 @@
                         </Border>
                     </Grid>
                 </Border>
-                <TextBlock Text="QUICK CONFIGURATION" FontSize="12" FontWeight="Bold" Foreground="#91A0AC" CharacterSpacing="100" Margin="2,8,0,12"/>
+                <TextBlock Text="QUICK CONFIGURATION" FontSize="12" FontWeight="Bold" Foreground="#91A0AC" Margin="2,8,0,12"/>
                 <UniformGrid Columns="3" Margin="0,0,0,18">
                     <Border Background="#111922" CornerRadius="16" Padding="16" Margin="0,0,10,0">
                         <StackPanel><TextBlock Text="DISPLAY" Foreground="#22D6A0" FontSize="10" FontWeight="Bold"/><TextBlock Text="Resolution" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,4"/><ComboBox x:Name="ResolutionBox" SelectedIndex="1" Height="34"><ComboBoxItem Content="1280 × 720"/><ComboBoxItem Content="1600 × 900"/><ComboBoxItem Content="1920 × 1080"/><ComboBoxItem Content="2560 × 1440"/></ComboBox></StackPanel>
@@ -79,7 +79,7 @@
                         <StackPanel><TextBlock Text="GRAPHICS" Foreground="#22D6A0" FontSize="10" FontWeight="Bold"/><TextBlock Text="Renderer" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,4"/><ComboBox x:Name="GpuBox" SelectedIndex="0" Height="34"><ComboBoxItem Content="Host GPU"/><ComboBoxItem Content="Software"/></ComboBox></StackPanel>
                     </Border>
                 </UniformGrid>
-                <TextBlock Text="FEATURES" FontSize="12" FontWeight="Bold" Foreground="#91A0AC" CharacterSpacing="100" Margin="2,4,0,12"/>
+                <TextBlock Text="FEATURES" FontSize="12" FontWeight="Bold" Foreground="#91A0AC" Margin="2,4,0,12"/>
                 <UniformGrid Columns="2">
                     <Border Background="#111922" CornerRadius="14" Padding="16" Margin="0,0,8,8"><StackPanel><TextBlock Text="⌁  Input profiles" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Mouse and keyboard profiles are planned for a later milestone." Foreground="#8797A4" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border>
                     <Border Background="#111922" CornerRadius="14" Padding="16" Margin="8,0,0,8"><StackPanel><TextBlock Text="◉  Game streaming" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="Streaming and capture integration is on the roadmap." Foreground="#8797A4" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel></Border>
