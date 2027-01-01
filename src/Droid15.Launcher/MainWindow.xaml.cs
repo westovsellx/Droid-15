@@ -449,7 +449,7 @@ public partial class MainWindow : Window
         try
         {
             var output = await RunAdbAsync("-e", "shell", "pm", "list", "packages", "-3");
-            var apps = output.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries)
+            var apps = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => s.Replace("package:", "").Trim()).Where(s => s.Length > 0).OrderBy(s => s).ToList();
             _allApps = apps;
             AppsList.ItemsSource = _allApps.Where(a => a.Contains(AppSearch.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
